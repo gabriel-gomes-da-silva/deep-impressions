@@ -2,6 +2,8 @@
 
 Gabriel Gomes
 
+**Slides:** [[Canva link]](https://canva.link/9mb7fzijq2rnxgl)
+
 How well can a neural network tell apart painters with very similar styles from adjacent art movements? This project trains an image classifier to name the painter of a painting, choosing among Monet, Renoir, Morisot, Manet, Cézanne, and Van Gogh.
 
 ## Result at a glance
