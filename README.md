@@ -1,10 +1,6 @@
-![Ironhack logo](https://user-images.githubusercontent.com/23629340/40541063-a07a0a8a-601a-11e8-91b5-2f13e4e6b441.png)
-
 # Deep Impressions: Training a Neural Network to Recognize Painters
 
-**Project 2 | Machine Learning: From Data to Predictions**
-
-Gabriel Gomes |  Ironhack Data Science & Machine Learning Bootcamp 
+Gabriel Gomes
 
 How well can a neural network tell apart painters with very similar styles from adjacent art movements? This project trains an image classifier to name the painter of a painting, choosing among Monet, Renoir, Morisot, Manet, Cézanne, and Van Gogh.
 
@@ -151,7 +147,7 @@ A bootstrap of the test set gives a 95% interval for the macro-F1 of **0.766 to 
 ### Repository layout
 
 ```
-project-2-ml/
+deep-impressions/
 ├── README.md
 ├── app.py          # Streamlit demo
 ├── data/split      # train.csv, val.csv, test.csv (created by the notebooks)
@@ -242,4 +238,3 @@ Splits and bootstrap intervals use a fixed random seed (42). Training results ca
 - Images and labels: [WikiArt](https://www.wikiart.org), downloaded with the [WikiART Crawler](https://github.com/asahi417/wikiart-image-dataset) library by asahi417.
 - Model: MobileNetV2 (Sandler et al., 2018) with ImageNet pretraining (Deng et al., 2009), through `torchvision`.
 - Near-duplicate detection: `imagededup`.
-- Built as Project 2 of the Ironhack Data Science & Machine Learning Bootcamp.

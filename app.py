@@ -35,9 +35,7 @@ DEFAULT_CLASSES = ["Cézanne", "Manet", "Monet", "Morisot", "Renoir", "Van Gogh"
 # Header text (same as the title slide)
 TITLE = "DEEP IMPRESSIONS:"
 SUBTITLE = "Training a Neural Network to Recognize Painters"
-PROJECT = "Project 2 | Machine Learning: From Data to Predictions"
 AUTHOR = "Gabriel Gomes"
-COURSE = "Ironhack Data Science &amp; Machine Learning Bootcamp"
 DATE = "23 Oct 2026"
 
 BG = "#F1EEEA"          # slide background
@@ -260,14 +258,12 @@ def render_header() -> None:
     with left:
         st.markdown(
             f'<h1 class="deep">{TITLE}</h1>'
-            f'<p class="subtitle">{SUBTITLE}</p>'
-            f'<p class="project">{PROJECT}</p>',
+            f'<p class="subtitle">{SUBTITLE}</p>',
             unsafe_allow_html=True,
         )
     with right:
         st.markdown(
-            f'<div class="meta"><p class="author">{AUTHOR}</p>'
-            f'<p class="small">{COURSE}</p>',#<p class="small">{DATE}</p></div>',
+            f'<div class="meta"><p class="author">{AUTHOR}</p></div>',
             unsafe_allow_html=True,
         )
     st.markdown('<hr class="rule">', unsafe_allow_html=True)
