@@ -35,7 +35,7 @@ DEFAULT_CLASSES = ["Cézanne", "Manet", "Monet", "Morisot", "Renoir", "Van Gogh"
 # Header text (same as the title slide)
 TITLE = "DEEP IMPRESSIONS:"
 SUBTITLE = "Training a Neural Network to Recognize Painters"
-AUTHOR = "Gabriel Gomes"
+AUTHOR = "Gabriel Gomes da Silva"
 DATE = "23 Oct 2026"
 SLIDES_URL = "https://canva.link/9mb7fzijq2rnxgl"
 REPO_URL = "https://github.com/gabriel-gomes-da-silva/deep-impressions"
