@@ -4,6 +4,8 @@ Gabriel Gomes
 
 **Slides:** [[Canva link]](https://canva.link/9mb7fzijq2rnxgl)
 
+**Live demo:** [deep-impressions.streamlit.app](https://deep-impressions.streamlit.app)
+
 How well can a neural network tell apart painters with very similar styles from adjacent art movements? This project trains an image classifier to name the painter of a painting, choosing among Monet, Renoir, Morisot, Manet, Cézanne, and Van Gogh.
 
 ## Result at a glance
@@ -222,16 +224,9 @@ streamlit run app.py
 
 Upload a painting and the app shows the predicted painter with its confidence, the probabilities for all six painters. Inference runs on the CPU.
 
-The page uses the fonts of the project's title slide, loaded from Google Fonts, so it needs an internet connection to look as intended. For black accents and a light theme regardless of the system setting, add this to `.streamlit/config.toml`:
+The page uses the fonts of the project's title slide, loaded from Google Fonts, so it needs an internet connection to look as intended. The theme (a light background with black accents, regardless of the system setting) is set in `.streamlit/config.toml`.
 
-```toml
-[theme]
-base = "light"
-primaryColor = "#111111"
-backgroundColor = "#F1EEEA"
-secondaryBackgroundColor = "#E8E4DE"
-textColor = "#111111"
-```
+The app is deployed on Streamlit Community Cloud: [deep-impressions.streamlit.app](https://deep-impressions.streamlit.app).
 
 ### Reproducibility
 
