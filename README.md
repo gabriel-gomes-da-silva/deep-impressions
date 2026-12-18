@@ -93,7 +93,7 @@ All models use the same splits, the same augmentation (random horizontal flip, r
 |---|---|---:|---:|---:|
 | Baseline | Always the most frequent painter | n/a | 0.084 | 0.335 |
 | **CNN from scratch** | 3 convolution blocks (32, 64, 128 channels), global average pooling, dropout 0.4 | about 94,000 | 0.51 | 0.64 |
-| **MobileNetV2, frozen** | Pretrained on ImageNet; only a new final layer is trained (learning rate 1e-3) | 7,686 of 2.23 million | 0.76 | 0.835 |
+| **MobileNetV2, frozen** | Pretrained on ImageNet; only a new final layer is trained (learning rate 1e-3) | 7,686 of 2.23 million | 0.77 | 0.842 |
 | **MobileNetV2, fine-tuned** | The same, with the last 4 of 19 feature blocks also trained (learning rate 1e-5); BatchNorm kept frozen | about 1.5 million | **0.82** | 0.878 |
 
 **What is transfer learning here?** ImageNet is a collection of about 1.2 million photographs in 1,000 everyday categories. A network pretrained on it has never seen art, but it already knows how to see edges, textures, and patterns. With only a few thousand paintings (a few hundred for Manet and Morisot), reusing those features works far better than learning them from nothing.
@@ -101,7 +101,7 @@ All models use the same splits, the same augmentation (random horizontal flip, r
 **What the comparison showed**
 
 - The scratch CNN learned coarse cues such as color and stroke boldness: it sent 45 of 83 Cézanne paintings to Van Gogh.
-- Pretrained features lifted macro-F1 from 0.51 to 0.76, and fine-tuning added 0.06 more, with gains for all six painters (largest for Manet, +0.12, and Morisot, +0.09).
+- Pretrained features lifted macro-F1 from 0.51 to 0.77, and fine-tuning added about 0.05 more (0.774 to 0.820), with gains for all six painters (largest for Morisot, +0.09; Manet gained +0.05).
 - Fine-tuning overfits quickly (training macro-F1 reached about 0.94 against about 0.81 on validation), which is why early stopping was used.
 
 ## 5. Final result against the baseline
@@ -116,6 +116,8 @@ The test set was evaluated once, after the model, the stopping point, and the se
 | Baseline, stratified (test) | 0.246 | 0.166 | n/a |
 
 A bootstrap of the test set gives a 95% interval for the macro-F1 of **0.766 to 0.840**, and the validation estimate (0.820) lies inside it, so there is no sign of leakage or of overfitting to the validation set. The interval is fairly wide because Manet and Morisot have only about 33 and 35 test images.
+
+**Top-2 accuracy: 0.950.** The right painter is among the model's two most probable painters for 95% of the test paintings, so about three in five of its errors are near misses where the right painter is the runner-up.
 
 **Per-painter results on the test set**
 

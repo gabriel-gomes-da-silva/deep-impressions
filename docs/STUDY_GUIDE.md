@@ -22,7 +22,7 @@ Deep Impressions is a **multi-class image classifier**: given a picture of a pai
        ┌───────────────────────────────┬───────────────────────────────┬───────┘
        ▼                               ▼                               ▼
   CNN from scratch            MobileNetV2, frozen            MobileNetV2, fine-tuned
-  val macro-F1 0.51           val macro-F1 0.76               val macro-F1 0.82  ◄── chosen
+  val macro-F1 0.51           val macro-F1 0.77               val macro-F1 0.82  ◄── chosen
                                                                                │
                                                         test once: macro-F1 0.806
                                                                                │
@@ -44,6 +44,7 @@ Deep Impressions is a **multi-class image classifier**: given a picture of a pai
 | Baseline (always "Van Gogh") | accuracy 0.335, macro-F1 0.084 |
 | Final model, test | accuracy 0.873, macro-F1 0.806 |
 | 95% bootstrap interval, test macro-F1 | 0.766 to 0.840 |
+| Top-2 accuracy, test | 0.950 |
 | Input size | 224 × 224 RGB |
 | Framework | PyTorch (trained on Apple Silicon with MPS) |
 | Live app | [deep-impressions.streamlit.app](https://deep-impressions.streamlit.app) |
@@ -276,7 +277,7 @@ Every model is trained under identical conditions, so the comparison is fair:
 - **BatchNorm stays in evaluation mode.** The overridden `train()` method calls `self.base.eval()`. Otherwise BatchNorm layers would update their running statistics on the paintings during training, quietly changing the "frozen" features.
 - Only the head's 7,686 weights are given to the optimizer (learning rate 1e-3).
 
-**Result (validation):** accuracy 0.835, **macro-F1 0.76**, best epoch 11 of 16.
+**Result (validation):** accuracy 0.842, **macro-F1 0.774**, best epoch 11 of 16.
 
 - Every painter improves, most of all where the CNN failed: Cézanne 0.31 → 0.79, Morisot 0.30 → 0.73.
 - Validation macro-F1 passes 0.75 by epoch 3, then **plateaus** from about epoch 9. A single linear layer on frozen features can only do as well as those features separate the styles.
@@ -304,23 +305,25 @@ Every model is trained under identical conditions, so the comparison is fair:
 
 | | Val loss | Val accuracy | Val macro-F1 |
 |---|---:|---:|---:|
-| Frozen | 0.450 | 0.835 | 0.76 |
-| Fine-tuned | 0.403 | 0.878 | **0.82** |
-| Change | −0.047 | +0.043 | +0.06 |
+| Frozen | 0.454 | 0.842 | 0.774 |
+| Fine-tuned | 0.403 | 0.878 | **0.820** |
+| Change | −0.051 | +0.036 | +0.046 |
 
 | Painter | Frozen F1 | Fine-tuned F1 | Change |
 |---|---:|---:|---:|
-| Van Gogh | 0.890 | 0.925 | +0.035 |
+| Van Gogh | 0.904 | 0.925 | +0.021 |
 | Renoir | 0.875 | 0.911 | +0.036 |
 | Monet | 0.843 | 0.888 | +0.045 |
-| Cézanne | 0.782 | 0.821 | +0.039 |
-| Morisot | 0.737 | 0.827 | +0.090 |
-| Manet | 0.432 | 0.548 | +0.116 |
+| Cézanne | 0.785 | 0.821 | +0.036 |
+| Morisot | 0.734 | 0.827 | +0.093 |
+| Manet | 0.500 | 0.548 | +0.048 |
 
 **How to read it:**
 
-- **No class got worse**, and the largest gains are where the model was weakest (Manet, Morisot). That is why macro-F1 rose more than accuracy.
-- About 35 more validation images are classified correctly; the error rate falls from 16.5% to 12.2%.
+- **No class got worse.** Morisot gained the most (+0.093, about twice any other painter); Van Gogh, already the best recognized, gained the least. The gain leans toward the small classes, which is why macro-F1 rose more than accuracy.
+- **Manet is still the weak point**: +0.048, to 0.548.
+- 29 more validation images are classified correctly; the error rate falls from 15.8% to 12.2%, almost a quarter fewer mistakes.
+- **Watch out for older numbers.** An earlier version of the notebook compared against a different run of the frozen model (0.835 accuracy, 0.76 macro-F1) and reported a gain of +0.06, largest for Manet. The corrected comparison, against the saved frozen model, is the one above. Check the slides for the old figures.
 - **The price is overfitting.** Training macro-F1 reached about 0.94 against about 0.81 on validation (a gap of 0.14, up from 0.06 when frozen). Validation loss **plateaued**, it did not rise: the model started memorizing, but early stopping kept the best epoch.
 - The phase ran all 15 epochs (ended by the limit, not by patience); the restored weights are from the epoch with the lowest validation loss.
 - Picking the best of many noisy epochs biases the selected score upward, which is one reason the test set is needed.
@@ -331,10 +334,10 @@ Every model is trained under identical conditions, so the comparison is fair:
 |---|---:|---:|---:|
 | Baseline | 0 | 0.335 | 0.084 |
 | CNN from scratch | 94,022 | 0.64 | 0.51 |
-| MobileNetV2, frozen | 7,686 | 0.835 | 0.76 |
+| MobileNetV2, frozen | 7,686 | 0.842 | 0.774 |
 | **MobileNetV2, fine-tuned** | 1,518,406 | **0.878** | **0.82** |
 
-**The story:** pretrained features are the big jump (+0.25 macro-F1); fine-tuning adds a smaller, consistent gain (+0.06) with a clear overfitting cost.
+**The story:** pretrained features are the big jump (+0.26 macro-F1); fine-tuning adds a smaller, consistent gain (+0.05) with a clear overfitting cost.
 
 ### PyTorch, not Keras
 
@@ -364,6 +367,10 @@ The test set was evaluated **once**, after the model, the stopping point and eve
 **How:** resample the 812 test predictions **with replacement** 1,000 times, recompute macro-F1 each time, and take the 2.5th and 97.5th percentiles.
 
 **Result:** 95% interval **0.766 to 0.840**. The validation score (0.820) falls inside it, so the validation–test difference is within sampling noise.
+
+### Top-2 accuracy
+
+The secondary measure set in notebook 01: is the right painter among the model's two most probable? **0.950** on the test set, against 0.873 for the first choice alone. So (0.950 − 0.873) / (1 − 0.873) ≈ **three in five errors are near misses**, where the right painter is the runner-up. Showing the top two with their probabilities makes the model more useful as a suggestion tool.
 
 **Why so wide (about ±0.04)?** Macro-F1 gives Manet (33 test images) and Morisot (35) the same weight as Van Gogh (272), and with 33 images each misclassified painting moves Manet's recall by 3 points. Even the lower bound is far above every baseline and the CNN.
 
@@ -451,19 +458,7 @@ A wrong answer still typically carries about 70% confidence, so a confidence cut
 
 ---
 
-## 10. Loose ends to know before presenting
-
-A careful reviewer could spot these in the notebooks. Know the answer, or fix them first.
-
-- **The CNN's printed training log in notebook 02 is from a different run** (it stops at epoch 13, best epoch 8), while the saved model and the text describe best epoch 25 of 30. The saved model is the one the results come from.
-- **Notebook 02's fine-tuning save cell saves `tl_model`**, but the fine-tuning ran on `tl_loaded`. Re-running the notebook as written would save the *frozen* model under the fine-tuned name. The committed checkpoint is correct (its weights differ from the frozen model's), so it was saved by an earlier version of that cell. Worth fixing before anyone re-runs it.
-- **The frozen model's validation scores appear twice** with slightly different values (0.842 / 0.774 in the comparison table, 0.835 / 0.760 in the fine-tuning comparison), so the cells come from different runs. The README uses 0.835 / 0.76.
-- **Top-2 accuracy** is promised as a secondary metric in notebook 01 but never computed.
-- The notebooks' author line still says "Gabriel Gomes".
-
----
-
-## 11. Likely questions, with answers
+## 10. Likely questions, with answers
 
 **Why macro-F1 and not accuracy?**
 The classes are imbalanced 8 to 1. Always answering "Van Gogh" gets 33.5% accuracy but 0.084 macro-F1. Macro-F1 weighs every painter equally, so the model can't look good by ignoring Manet and Morisot.
@@ -484,7 +479,7 @@ Undersampling to Manet's 235 images would throw away about three quarters of the
 Each class's weight is n / (6 · n_c), from the training counts. A missed Manet costs about 8 times a missed Van Gogh. The side effect: the model predicts the rare painters more readily, so their recall is above their precision.
 
 **Why transfer learning?**
-A few thousand paintings, and about 170 training images for Manet and Morisot, are too few to learn good visual features from scratch. ImageNet features already detect edges, textures and patterns. The result: macro-F1 0.51 from scratch against 0.76 with only a new final layer.
+A few thousand paintings, and about 170 training images for Manet and Morisot, are too few to learn good visual features from scratch. ImageNet features already detect edges, textures and patterns. The result: macro-F1 0.51 from scratch against 0.77 with only a new final layer.
 
 **ImageNet is photographs. Why would it help with paintings?**
 The early and middle layers detect generic things, such as edges, color contrasts and textures, that paintings have too. Only the deepest layers are specific to objects in photos, and those are the ones that were fine-tuned.
@@ -513,6 +508,9 @@ Resample the test predictions with replacement 1,000 times and recompute macro-F
 **Why is Manet the weakest painter?**
 Three reasons: the fewest images; a style that ranges from flat, dark early work to near-Impressionist outdoor scenes, so he resembles several painters; and the class weight, which makes the model use his name for ambiguous paintings. He's predicted 47 times for 33 paintings.
 
+**What is top-2 accuracy, and why report it?**
+The share of paintings whose real painter is among the model's two most probable: 0.950 on the test set, against 0.873 for the first choice. For a suggestion tool, a right answer in second place is still useful, and it shows most errors are near misses between neighbors.
+
 **What does "overconfident" mean, and why does it matter?**
 Wrong predictions still average about 70% confidence. So a user can't trust a high probability, and a confidence cutoff wouldn't filter out most errors. The fix is calibration, for example temperature scaling, tuned on validation data.
 
@@ -539,7 +537,7 @@ Calibrate the probabilities and show the top 2; improve Manet and Morisot; try h
 
 ---
 
-## 12. Glossary
+## 11. Glossary
 
 - **Multi-class classification**: predicting one label out of more than two.
 - **One-vs-rest**: scoring each class as "this class against all others" to get per-class precision, recall and F1.
