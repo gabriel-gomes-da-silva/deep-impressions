@@ -2,7 +2,7 @@
 
 Gabriel Gomes da Silva
 
-**Slides:** [Canva link](https://canva.link/9mb7fzijq2rnxgl)
+**Slides:** [Canva](https://canva.link/9mb7fzijq2rnxgl)
 
 **Live demo:** [deep-impressions.streamlit.app](https://deep-impressions.streamlit.app)
 
