@@ -168,9 +168,13 @@ Python 3.14 in a clean virtual environment is recommended.
 ```bash
 python3.14 -m venv .venv
 source .venv/bin/activate
-pip install torch torchvision pandas numpy scikit-learn matplotlib pillow \
-            imagededup networkx streamlit jupyter ipykernel
+pip install -r requirements-notebooks.txt
 ```
+
+There are two requirements files:
+
+- `requirements-notebooks.txt`: everything needed to run the notebooks and the app locally.
+- `requirements.txt`: only what the Streamlit app needs. Streamlit Community Cloud installs this file when the app is deployed, and it pulls the CPU-only PyTorch build to keep the install small.
 
 On Apple Silicon the notebooks use the GPU through PyTorch's MPS backend when it is available. If an operation is unsupported, start Jupyter with `PYTORCH_ENABLE_MPS_FALLBACK=1`.
 
