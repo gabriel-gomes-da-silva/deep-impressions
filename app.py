@@ -37,6 +37,8 @@ TITLE = "DEEP IMPRESSIONS:"
 SUBTITLE = "Training a Neural Network to Recognize Painters"
 AUTHOR = "Gabriel Gomes"
 DATE = "23 Oct 2026"
+SLIDES_URL = "https://canva.link/9mb7fzijq2rnxgl"
+REPO_URL = "https://github.com/gabriel-gomes-da-silva/deep-impressions"
 
 BG = "#F1EEEA"          # slide background
 BG_SOFT = "#E8E4DE"     # slightly darker panels
@@ -168,21 +170,6 @@ p.project {{
   letter-spacing: 0.02em;
   margin: 0 !important;
 }}
-.meta {{ text-align: right; }}
-.meta p.author {{
-  font-family: var(--font-italic) !important;
-  font-style: italic;
-  font-size: 1.6rem !important;
-  letter-spacing: 0.06em;
-  margin: 0 0 1.1rem 0 !important;
-}}
-.meta p.small {{
-  font-family: var(--font-small) !important;
-  font-size: 0.95rem !important;
-  letter-spacing: 0.08em;
-  line-height: 1.35;
-  margin: 0 0 0.6rem 0 !important;
-}}
 hr.rule {{ border: 0; border-top: 1px solid rgba(17,17,17,0.35); margin: 1.6rem 0 1.4rem 0; }}
 
 /* section headings */
@@ -254,18 +241,11 @@ label, [data-testid="stWidgetLabel"] p, [data-testid="stSidebar"] h2,
 
 def render_header() -> None:
     st.markdown(STYLE, unsafe_allow_html=True)
-    left, right = st.columns([3, 1.3])
-    with left:
-        st.markdown(
-            f'<h1 class="deep">{TITLE}</h1>'
-            f'<p class="subtitle">{SUBTITLE}</p>',
-            unsafe_allow_html=True,
-        )
-    with right:
-        st.markdown(
-            f'<div class="meta"><p class="author">{AUTHOR}</p></div>',
-            unsafe_allow_html=True,
-        )
+    st.markdown(
+        f'<h1 class="deep">{TITLE}</h1>'
+        f'<p class="subtitle">{SUBTITLE}</p>',
+        unsafe_allow_html=True,
+    )
     st.markdown('<hr class="rule">', unsafe_allow_html=True)
 
 
@@ -281,6 +261,15 @@ st.markdown(
 )
 
 with st.sidebar:
+    st.header("About")
+    st.write("A neural network that suggests which of six painters made a painting: "
+             "Cézanne, Manet, Monet, Morisot, Renoir or Van Gogh.")
+    st.write("The model is a MobileNetV2 pretrained on ImageNet, with its last four blocks fine-tuned "
+             "on paintings from WikiArt. On 812 paintings it had never seen, it named the right painter "
+             "about 7 times in 8 (accuracy 0.87, macro-F1 0.81).")
+    st.write(f"[Slides]({SLIDES_URL}) · [Code on GitHub]({REPO_URL})")
+    st.caption(f"Developed by {AUTHOR}, {DATE}.  \nImages and labels: WikiArt.")
+
     st.header("Settings")
     checkpoint = st.text_input("Model checkpoint", DEFAULT_CHECKPOINT)
 
@@ -318,7 +307,7 @@ conf1 = probs[order[0]].item()
 left, right = st.columns([1, 1], gap="large")
 
 with left:
-    st.image(image, caption=uploaded.name, use_container_width=True)
+    st.image(image, caption=uploaded.name, width="stretch")
 
 with right:
     st.markdown(
@@ -334,7 +323,7 @@ with right:
         .set_index("painter")
     )
     st.bar_chart(chart, horizontal=True, color=INK)
-    st.dataframe(chart.style.format("{:.1%}"), use_container_width=True)
+    st.dataframe(chart.style.format("{:.1%}"), width="stretch")
 
 with st.expander("How to read this result"):
     st.markdown(
