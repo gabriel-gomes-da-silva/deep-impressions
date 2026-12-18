@@ -156,7 +156,7 @@ A bootstrap of the test set gives a 95% interval for the macro-F1 of **0.766 to 
 deep-impressions/
 ├── README.md
 ├── app.py          # Streamlit demo
-├── data/split      # train.csv, val.csv, test.csv (created by the notebooks)
+├── data/split      # split_train.csv, split_val.csv, split_test.csv (created by notebook 01, image paths relative to data/raw)
 ├── data/raw        # images, one folder per data/raw (not included)
 │   ├── monet/
 │   ├── van gogh/

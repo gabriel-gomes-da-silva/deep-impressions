@@ -382,6 +382,49 @@ def get_class_mapping(df):
     return classes, class_to_idx
 
 
+def path_relative_to_raw(path):
+    """Return an image path relative to ``RAW`` as a POSIX string.
+
+    Split files store paths in this form so that they keep working when the
+    project folder moves. A path outside ``RAW`` is returned unchanged.
+    """
+    path = Path(path)
+    try:
+        return path.resolve().relative_to(RAW.resolve()).as_posix()
+    except ValueError:
+        return path.as_posix()
+
+
+def resolve_image_path(path):
+    """Turn a path stored in a split file into a full path under ``RAW``.
+
+    Relative paths are joined to ``RAW``. Full paths saved by older versions
+    of ``data_split`` point to wherever the project used to be, so if one no
+    longer exists, its part after ``data/raw/`` is joined to ``RAW`` instead.
+    """
+    text = str(path)
+    if not Path(text).is_absolute():
+        return str(RAW / text)
+    if not Path(text).exists() and "/data/raw/" in text:
+        return str(RAW / text.split("/data/raw/", 1)[1])
+    return text
+
+
+def read_split(name, split_dir=SPLIT):
+    """Read one saved split (``"train"``, ``"val"`` or ``"test"``) with full image paths.
+
+    Args:
+        name: Which split to read.
+        split_dir: Folder holding the ``split_<name>.csv`` files.
+
+    Returns:
+        The split as a DataFrame whose ``path`` column holds full paths.
+    """
+    df = pd.read_csv(Path(split_dir) / f"split_{name}.csv")
+    df["path"] = [resolve_image_path(p) for p in df["path"]]
+    return df
+
+
 def data_split(
     df,
     train_size=0.6,
@@ -401,7 +444,8 @@ def data_split(
     least represented artist. Assertions verify that no title appears in
     more than one split. Finally, the split frames are reset, summarized, and
     written as CSV files to ``output_dir`` or the project notebooks directory
-    by default.
+    by default. The saved files store image paths relative to ``RAW``; read
+    them back with :func:`read_split`.
 
     Args:
         df: DataFrame containing at least ``artist`` and ``title`` columns.
@@ -506,7 +550,9 @@ def data_split(
     split_dir.mkdir(parents=True, exist_ok=True)
     for name, split_df in [("train", train), ("val", val), ("test", test)]:
         csv_path = split_dir / f"split_{name}.csv"
-        split_df.to_csv(csv_path, index=False)
+        saved = split_df.copy()
+        saved["path"] = [path_relative_to_raw(p) for p in saved["path"]]   # portable: no machine-specific folders
+        saved.to_csv(csv_path, index=False)
         print(f"Saved {name} split to {csv_path}")
 
     return train, val, test

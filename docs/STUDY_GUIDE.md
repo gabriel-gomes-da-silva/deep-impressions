@@ -151,7 +151,7 @@ Handled in two places: a **class-weighted loss** in training (section 6) and **m
 
 ### Why save the split
 
-The three sets are written to `data/split/split_{train,val,test}.csv`, and every notebook reads them. Every model is trained and compared on **exactly** the same images, so differences come from the models, not from a different random split.
+The three sets are written to `data/split/split_{train,val,test}.csv`, and every notebook reads them with `read_split`. The files store image paths relative to `data/raw`, so they keep working if the project folder moves. Every model is trained and compared on **exactly** the same images, so differences come from the models, not from a different random split.
 
 ### The role of each set
 
