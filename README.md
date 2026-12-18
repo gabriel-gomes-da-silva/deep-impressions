@@ -1,6 +1,6 @@
 # Deep Impressions: Training a Neural Network to Recognize Painters
 
-Gabriel Gomes
+Gabriel Gomes da Silva
 
 **Slides:** [[Canva link]](https://canva.link/9mb7fzijq2rnxgl)
 
