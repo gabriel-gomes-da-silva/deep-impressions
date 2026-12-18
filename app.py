@@ -284,7 +284,13 @@ with st.sidebar:
     st.header("Settings")
     checkpoint = st.text_input("Model checkpoint", DEFAULT_CHECKPOINT)
 
-if not Path(checkpoint).is_file():
+# Resolve relative paths against this file's folder, not the working directory.
+checkpoint_path = Path(checkpoint)
+if not checkpoint_path.is_absolute():
+    checkpoint_path = Path(__file__).resolve().parent / checkpoint_path
+checkpoint = str(checkpoint_path)
+
+if not checkpoint_path.is_file():
     st.error(f"Checkpoint not found: `{checkpoint}`. Put the file next to `app.py` "
              "or enter its full path in the sidebar.")
     st.stop()

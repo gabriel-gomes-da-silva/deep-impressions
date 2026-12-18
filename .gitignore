@@ -12,6 +12,8 @@ models/*
 *.keras
 *.h5
 *.pt
+# Exception: the demo app needs this checkpoint when deployed.
+!models/model_mobilenet_tuned.pt
 
 # Jupyter
 .ipynb_checkpoints/
