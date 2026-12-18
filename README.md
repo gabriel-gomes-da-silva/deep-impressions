@@ -50,7 +50,7 @@ The final model is a MobileNetV2 pretrained on ImageNet, with its last four bloc
 | `artist` | text | The painter, **the target** |
 | `title` | text | Metadata only, never used as an input |
 
-**Size and balance:** 5,770 images. The classes are strongly imbalanced, at roughly 8 to 1 between the largest and the smallest.
+**Size and balance:** 5,770 images downloaded, and 5,683 after removing near-duplicates (see below). The counts in this table are before deduplication. The classes are strongly imbalanced, at roughly 8 to 1 between the largest and the smallest.
 
 | Painter | Images | Share |
 |---|---:|---:|
@@ -63,11 +63,11 @@ The final model is a MobileNetV2 pretrained on ImageNet, with its last four bloc
 
 **Traps found and how they were handled**
 
-- **The same work appears more than once.** Painters repeated scenes (Monet's haystacks, Van Gogh's sunflowers), and the dataset also contains sketches and rescans. If one version lands in training and another in the test set, the model is tested on a scene it has already seen and the score looks better than it should. Near-duplicates were found with perceptual hashing (`imagededup`) and removed. **[Add the number of images or groups removed.]**
+- **The same work appears more than once.** Painters repeated scenes (Monet's haystacks, Van Gogh's sunflowers), and the dataset also contains sketches and rescans. If one version lands in training and another in the test set, the model is tested on a scene it has already seen and the score looks better than it should. Near-duplicates were found with perceptual hashing (`imagededup`): images whose fingerprints differ by at most 9 bits were linked into groups, and each group was reduced to one image. 173 images had a match, 87 were removed, and 5,683 remain.
 - **The title can give the answer away** (*Water Lilies*, *Sunflowers*) and would not exist for a new, unlabeled painting, so it is never fed to the model.
 - **Class imbalance** is handled with a class-weighted loss and a metric that weighs every painter equally.
 
-**Split:** 70% training, 15% validation, 15% test (812 test images), stratified by painter and saved as CSV files so that every notebook uses exactly the same split.
+**Split:** 4,059 training, 812 validation, and 812 test images (71.4%, 14.3%, and 14.3%). The split was stratified by painter and grouped by title, so paintings that share a title never end up in different sets. A 70/15/15 split was requested, and these shares are the closest achievable while keeping each title in a single set. The splits are saved as CSV files so that every notebook uses exactly the same split.
 
 ## 3. Metric and baseline
 
